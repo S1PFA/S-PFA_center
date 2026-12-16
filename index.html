@@ -1,36 +1,298 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu primeiro site</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Interface</title>
 
-    <style>
-        body {
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-            display: grid;
-            place-content: center;
-            min-height: 90vh;
-            text-align: center;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        button {
-            padding: 12px 24px;
-            border: 0;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-    </style>
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #10131b;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main h1 {
+    font-size: 42px;
+    font-weight: 500;
+}
+
+/* MENU BUTTON */
+
+.menu-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 20;
+
+    width: 46px;
+    height: 46px;
+
+    border: 1px solid #343b4b;
+    border-radius: 12px;
+
+    background: #202737;
+    color: white;
+    font-size: 22px;
+
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.menu-button:hover {
+    background: #303b50;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 280px;
+    height: 100vh;
+
+    padding: 85px 18px 20px;
+
+    background: #191f2c;
+    border-right: 1px solid #343b4b;
+
+    transform: translateX(-100%);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+
+    z-index: 10;
+    overflow-y: auto;
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar h2 {
+    margin: 0 0 24px 10px;
+    font-size: 17px;
+    color: #9ba9c2;
+}
+
+/* MENU ITEMS */
+
+.menu-item {
+    margin-bottom: 7px;
+}
+
+.menu-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 13px 14px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: transparent;
+    color: #e2e8f0;
+
+    text-align: left;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.menu-option:hover {
+    background: #293448;
+}
+
+.arrow {
+    transition: transform .25s;
+}
+
+.menu-item.expanded .arrow {
+    transform: rotate(90deg);
+}
+
+/* SUBMENU */
+
+.submenu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .25s;
+}
+
+.submenu-inner {
+    overflow: hidden;
+}
+
+.menu-item.expanded .submenu {
+    grid-template-rows: 1fr;
+}
+
+.submenu .menu-option {
+    padding-left: 30px;
+    color: #aab8ce;
+    font-size: 13px;
+}
+
+</style>
 </head>
-<body>
-    <h1>Olá, internet!</h1>
-    <p>Meu primeiro site está funcionando.</p>
 
-    <button onclick="alert('JavaScript funcionando!')">
-        Testar JavaScript
-    </button>
+<body>
+
+<button class="menu-button" onclick="toggleMenu()">
+    ☰
+</button>
+
+<aside class="sidebar" id="sidebar">
+    <h2>Navigation</h2>
+
+    <nav id="menu">
+        <!-- Menu items are created here -->
+    </nav>
+</aside>
+
+<main class="main">
+    <h1>text here</h1>
+</main>
+
+<script>
+
+// SIDEBAR
+
+function toggleMenu() {
+    document.getElementById("sidebar")
+        .classList.toggle("open");
+}
+
+
+// CREATE MENU OPTION
+
+function createMenuOption(name, children = []) {
+
+    const item = document.createElement("div");
+    item.className = "menu-item";
+
+    const button = document.createElement("button");
+    button.className = "menu-option";
+
+    const label = document.createElement("span");
+    label.textContent = name;
+
+    button.appendChild(label);
+
+    if (children.length > 0) {
+
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = "›";
+
+        button.appendChild(arrow);
+
+        button.onclick = () => {
+            item.classList.toggle("expanded");
+        };
+
+        const submenu = document.createElement("div");
+        submenu.className = "submenu";
+
+        const inner = document.createElement("div");
+        inner.className = "submenu-inner";
+
+        children.forEach(child => {
+            inner.appendChild(
+                createMenuOption(child.name, child.children || [])
+            );
+        });
+
+        submenu.appendChild(inner);
+        item.appendChild(button);
+        item.appendChild(submenu);
+
+    } else {
+
+        button.onclick = () => {
+            console.log("Selected:", name);
+        };
+
+        item.appendChild(button);
+    }
+
+    return item;
+}
+
+
+// MENU INITIALIZATION
+
+const menuOptions = [
+    {
+        name: "Home"
+    },
+    {
+        name: "Projects",
+        children: [
+            {
+                name: "Project 1"
+            },
+            {
+                name: "Project 2"
+            },
+            {
+                name: "More projects",
+                children: [
+                    {
+                        name: "Project 3"
+                    },
+                    {
+                        name: "Project 4"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Settings",
+        children: [
+            {
+                name: "Appearance"
+            },
+            {
+                name: "Language"
+            }
+        ]
+    },
+    {
+        name: "About"
+    }
+];
+
+const menu = document.getElementById("menu");
+
+menuOptions.forEach(option => {
+    menu.appendChild(
+        createMenuOption(option.name, option.children || [])
+    );
+});
+
+</script>
+
 </body>
 </html>
